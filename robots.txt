@@ -1,0 +1,7 @@
+# Entwurfsphase: Suchmaschinen ausgesperrt.
+# Zum Livegang ersetzen durch:
+#   User-agent: *
+#   Allow: /
+#   Sitemap: https://veraris.eu/sitemap.xml
+User-agent: *
+Disallow: /

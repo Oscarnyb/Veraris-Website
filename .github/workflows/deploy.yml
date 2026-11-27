@@ -1,0 +1,41 @@
+# Spielt die Website per SFTP auf den Webspace (z. B. Hetzner).
+# Läuft bei jedem Push auf main oder manuell über "Run workflow".
+# Benötigte Secrets (Settings → Secrets and variables → Actions):
+#   FTP_SERVER     z. B. www123.your-server.de
+#   FTP_USERNAME   SFTP-/FTP-Benutzer des Webspace
+#   FTP_PASSWORD   Passwort dazu
+#   FTP_DIR        Zielordner auf dem Server, z. B. /public_html/ (mit abschließendem /)
+# Solange FTP_SERVER fehlt, wird der Upload übersprungen.
+name: Deploy veraris.eu
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      HAS_TARGET: ${{ secrets.FTP_SERVER != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Kein Ziel hinterlegt
+        if: env.HAS_TARGET != 'true'
+        run: echo "FTP_SERVER ist nicht gesetzt – Upload übersprungen."
+
+      - name: Upload per FTPS
+        if: env.HAS_TARGET == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          server-dir: ${{ secrets.FTP_DIR }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            README.md
